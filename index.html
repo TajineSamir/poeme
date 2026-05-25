@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour Mumu 🌙</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0d1220;
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+    color: #eee8d5;
+  }
+
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .screen.active { display: flex; }
+
+  .bg-canvas {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  .moon {
+    position: fixed;
+    top: 40px; right: 60px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe8, #f0d060 60%, #c8a820);
+    box-shadow: 0 0 40px 12px rgba(240,208,80,0.18), 0 0 80px 30px rgba(240,208,80,0.08);
+    z-index: 0;
+    animation: moonFloat 6s ease-in-out infinite;
+  }
+  @keyframes moonFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .sea {
+    position: fixed;
+    bottom: 0; left: 0; width: 100%;
+    height: 80px;
+    background: linear-gradient(to top, #0a1628, transparent);
+    z-index: 0;
+  }
+
+  .star {
+    position: fixed;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle linear infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.1; }
+    50% { opacity: 0.7; }
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    max-width: 540px;
+    width: 100%;
+  }
+
+  .fade-in { animation: fadeUp 0.9s ease forwards; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dots {
+    display: flex; gap: 8px; justify-content: center;
+    margin-bottom: 2.5rem;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(240,208,80,0.2);
+    transition: background 0.5s;
+  }
+  .dot.done { background: #f0d060; }
+
+  .moon-emoji {
+    font-size: 60px;
+    display: block;
+    margin-bottom: 1.5rem;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #f0d060;
+    margin-bottom: 1.2rem;
+  }
+  .title-big {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: #fffbe8;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: rgba(240,208,80,0.7);
+    font-style: italic;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 3vw, 1.55rem);
+    color: #fffbe8;
+    line-height: 1.6;
+    margin-bottom: 0.6rem;
+  }
+  .hint {
+    font-size: 12px;
+    color: rgba(240,208,80,0.55);
+    font-style: italic;
+    margin-bottom: 2.2rem;
+  }
+  .choices { display: flex; flex-direction: column; gap: 11px; width: 100%; }
+  .choice-btn {
+    background: rgba(240,208,80,0.04);
+    border: 1px solid rgba(240,208,80,0.2);
+    border-radius: 50px;
+    padding: 14px 22px;
+    color: #eee8d5;
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.03em;
+  }
+  .choice-btn:hover { background: rgba(240,208,80,0.1); border-color: #f0d060; color: #fffbe8; }
+  .choice-btn.wrong { border-color: rgba(200,80,80,0.5); color: rgba(200,80,80,0.7); animation: shake 0.4s; }
+  .choice-btn.right { border-color: #f0d060; background: rgba(240,208,80,0.15); color: #fffbe8; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .big-icon { font-size: 52px; margin-bottom: 1.5rem; }
+  .s3-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: #fffbe8;
+    line-height: 1.8;
+    margin-bottom: 0.5rem;
+  }
+  .s3-caption { font-size: 12px; color: rgba(240,208,80,0.5); font-style: italic; margin-bottom: 2.5rem; }
+
+  .poem-wrap {
+    background: rgba(255,251,232,0.04);
+    border: 1px solid rgba(240,208,80,0.2);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    text-align: left;
+  }
+  .poem-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(240,208,80,0.5);
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .poem-body {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.3vw, 1.15rem);
+    line-height: 2;
+    color: #fffbe8;
+    white-space: pre-line;
+    margin-bottom: 2rem;
+  }
+  .poem-sign {
+    font-size: 13px;
+    color: #f0d060;
+    letter-spacing: 0.07em;
+    text-align: right;
+  }
+  .heart-beat {
+    font-size: 28px;
+    display: block;
+    text-align: center;
+    margin: 1.5rem auto 0;
+    animation: hbeat 1.6s ease-in-out infinite;
+  }
+  @keyframes hbeat {
+    0%,100% { transform: scale(1); }
+    14% { transform: scale(1.18); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.14); }
+  }
+
+  .btn-main {
+    background: linear-gradient(135deg, #b8880a, #f0d060);
+    border: none;
+    border-radius: 50px;
+    padding: 15px 40px;
+    color: #0d1220;
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .btn-main:hover { transform: scale(1.04); opacity: 0.92; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid rgba(240,208,80,0.3);
+    border-radius: 50px;
+    padding: 13px 34px;
+    color: rgba(240,208,80,0.7);
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.2s;
+    display: block;
+  }
+  .btn-ghost:hover { background: rgba(240,208,80,0.07); color: #f0d060; }
+
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 14px;
+    opacity: 0;
+    animation: sparkFall linear forwards;
+    z-index: 10;
+  }
+  @keyframes sparkFall {
+    0% { opacity: 0.9; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(120px) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="moon"></div>
+<div class="sea"></div>
+<canvas class="bg-canvas" id="stars-canvas"></canvas>
+
+<!-- SCREEN 1 -->
+<div class="screen active" id="s1">
+  <div class="content fade-in">
+    <div class="dots"><div class="dot done"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <span class="moon-emoji">🌙</span>
+    <p class="eyebrow">Un message rien que pour toi, Mumu</p>
+    <h1 class="title-big">Il y a quelque chose<br>qui t'attend ce soir…</h1>
+    <p class="subtitle">Suis la lumière de la lune.<br>Elle t'a déjà guidée une fois.</p>
+    <button class="btn-main" onclick="go(2)">Je suis prête ✨</button>
+  </div>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen" id="s2">
+  <div class="content fade-in">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot"></div><div class="dot"></div></div>
+    <p style="font-size:40px;margin-bottom:1.5rem">🌊</p>
+    <p class="question">Pour ouvrir ce message,<br>il faut retrouver un souvenir…</p>
+    <p class="question" style="color:#f0d060; margin-top:0.6rem">"Cette nuit-là, sur la plage,<br>qu'est-ce qui nous éclairait ?"</p>
+    <p class="hint">Tu le sais. C'était magique.</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="answer(this,false)">Les lampadaires du bord de mer</button>
+      <button class="choice-btn" onclick="answer(this,false)">Les étoiles filantes</button>
+      <button class="choice-btn" onclick="answer(this,true)">La lumière de la lune 🌙</button>
+      <button class="choice-btn" onclick="answer(this,false)">Nos téléphones… on est honnêtes</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen" id="s3">
+  <div class="content fade-in">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot"></div></div>
+    <div class="big-icon">✨</div>
+    <p class="s3-text">Tu t'en souviens, bien sûr.</p>
+    <p class="s3-text" style="margin-top:0.5rem">C'est exactement pour ça<br>que je t'ai écrit ce qui suit.</p>
+    <p class="s3-caption">Prends une grande inspiration, Mumu.</p>
+    <button class="btn-main" onclick="go(4)">Lire mon message →</button>
+  </div>
+</div>
+
+<!-- SCREEN 4 -->
+<div class="screen" id="s4">
+  <div class="content fade-in">
+    <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div></div>
+    <div class="poem-wrap">
+      <p class="poem-label">— Pour Mumu, à la lumière de la lune —</p>
+      <p class="poem-body">Mumu,
+
+Je sais que ces derniers temps,
+les émotions arrivent sans prévenir,
+comme des vagues.
+(Oui, des vagues — j'avais prévu la métaphore.)
+
+Parfois tu te sens trop,
+et parfois pas assez.
+Parfois tu ris d'une chose,
+et puis tu pleures de la même.
+
+Et moi, je t'observe.
+Et je vois quelqu'un de bien.
+Pas "bien" comme une politesse —
+bien comme une évidence.
+
+Quelqu'un qui, un soir sur une plage,
+se lave les mains dans l'eau froide
+sous la lumière de la lune,
+et qui rend ce moment inoubliable
+juste en étant là.
+
+Tes hormones peuvent faire ce qu'elles veulent.
+Elles ne changeront jamais ce que je vois :
+une femme qui traverse des choses difficiles
+avec beaucoup plus de grâce
+qu'elle ne le croit.
+
+Tu es ta pire juge, Mumu.
+Moi, je suis ton meilleur témoin.
+
+Et mon témoignage, c'est :
+tu es exactement la bonne personne,
+au bon endroit,
+dans ma vie.</p>
+      <p class="poem-sign">— Ton homme, qui t'aime même quand les vagues sont hautes 🌙</p>
+    </div>
+    <span class="heart-beat">❤️</span>
+    <button class="btn-ghost" onclick="go(1)">↩ Revenir au début</button>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for(let i=0;i<120;i++){
+    stars.push({
+      x: Math.random()*window.innerWidth,
+      y: Math.random()*window.innerHeight*0.75,
+      r: Math.random()*1.5+0.3,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.3+Math.random()*0.8
+    });
+  }
+
+  function drawStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const t = Date.now()/1000;
+    stars.forEach(s=>{
+      const a = 0.15 + 0.55*Math.abs(Math.sin(s.phase + t*s.speed));
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,240,${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  function go(n){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const next = document.getElementById('s'+n);
+    next.classList.add('active');
+    const c = next.querySelector('.content');
+    if(c){ c.classList.remove('fade-in'); void c.offsetWidth; c.classList.add('fade-in'); }
+    if(n===4) launchSparkles();
+  }
+
+  function answer(btn, correct){
+    if(correct){
+      btn.classList.add('right');
+      setTimeout(()=>go(3), 750);
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(()=>btn.classList.remove('wrong'), 500);
+    }
+  }
+
+  function launchSparkles(){
+    const chars = ['✨','🌸','⭐','🌙','💛'];
+    for(let i=0;i<18;i++){
+      setTimeout(()=>{
+        const el = document.createElement('div');
+        el.className = 'sparkle';
+        el.textContent = chars[Math.floor(Math.random()*chars.length)];
+        el.style.left = (10+Math.random()*80)+'%';
+        el.style.top = (5+Math.random()*40)+'%';
+        el.style.animationDuration = (0.8+Math.random()*1.2)+'s';
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 2000);
+      }, i*80);
+    }
+  }
+</script>
+</body>
+</html>
